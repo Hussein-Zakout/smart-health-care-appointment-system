@@ -1,26 +1,858 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Healthcare Appointment System</title>
+    <meta name="description" content="A user-centered interactive healthcare system designed for HCI Final Project.">
+    
+    <style>
+        /* --- CSS VARIABLES & THEME --- */
+        :root {
+            /* Palette: Professional Teal-Blue, Calming Whites, Medical Red */
+            --primary: #0e7490; /* Teal-Blue */
+            --primary-dark: #155e75;
+            --primary-light: #cffafe;
+            --secondary: #64748b; /* Slate Gray */
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --danger: #ef4444;
+            --success: #10b981;
+            --focus-ring: 0 0 0 3px rgba(14, 116, 144, 0.5);
+            
+            /* Spacing & Layout */
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --container-width: 1200px;
+            --header-height: 70px;
+        }
 
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>Smart Healthcare Appointment System</title>    
-    <!-- THIS IS THE START OF A COMMENT BLOCK, BLOCK TO BE DELETED: Google Fonts here, example:
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    THIS IS THE END OF A COMMENT BLOCK, BLOCK TO BE DELETED -->
-  </head>
+        /* --- RESET & BASE STYLES --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            font-size: 16px; /* Accessible base size */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
 
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-    <script
-      defer
-      src="%VITE_ANALYTICS_ENDPOINT%/umami"
-      data-website-id="%VITE_ANALYTICS_WEBSITE_ID%"></script>
-  </body>
+        /* Accessibility: Focus States */
+        *:focus-visible {
+            outline: none;
+            box-shadow: var(--focus-ring);
+        }
 
+        button {
+            cursor: pointer;
+            font-family: inherit;
+            border: none;
+            background: none;
+        }
+
+        /* --- LAYOUT UTILITIES --- */
+        .container {
+            width: 100%;
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .hidden { display: none !important; }
+        
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* --- HEADER & NAVIGATION --- */
+        header {
+            background-color: var(--bg-card);
+            height: var(--header-height);
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .role-switcher {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .role-select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.9rem;
+            background: white;
+            color: var(--text-main);
+        }
+
+        /* --- MAIN CONTENT AREA --- */
+        main {
+            flex: 1;
+            padding: 40px 0;
+        }
+
+        .view-header {
+            margin-bottom: 30px;
+        }
+
+        .view-header h1 {
+            font-size: 2rem;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+
+        .view-header p {
+            color: var(--text-muted);
+        }
+
+        /* --- PATIENT VIEW COMPONENTS --- */
+        .doctor-list {
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+
+        .doctor-card {
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease;
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .doctor-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .doctor-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        .specialty {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .rating {
+            color: #f59e0b; /* Amber */
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            width: 100%;
+            margin-top: auto;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .search-bar {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: var(--radius);
+            padding: 30px;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-title {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+        }
+
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .time-slot {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .time-slot:hover {
+            background-color: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        .time-slot.selected {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+            flex: 1;
+        }
+
+        /* --- DOCTOR VIEW COMPONENTS --- */
+        .schedule-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .appointment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-left: 4px solid var(--primary);
+            background: #f1f5f9;
+        }
+
+        .appt-time {
+            font-weight: bold;
+            color: var(--primary-dark);
+            min-width: 80px;
+        }
+
+        .appt-details {
+            flex: 1;
+            padding: 0 15px;
+        }
+
+        .appt-patient {
+            font-weight: 600;
+        }
+
+        .appt-type {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-upcoming { background: #dcfce7; color: #166534; }
+
+        /* --- ADMIN VIEW COMPONENTS --- */
+        .stats-grid {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Simple CSS Bar Chart */
+        .chart-container {
+            height: 200px;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            padding-top: 20px;
+            border-bottom: 1px solid #cbd5e1;
+        }
+
+        .bar {
+            flex: 1;
+            background: var(--primary);
+            opacity: 0.8;
+            border-radius: 4px 4px 0 0;
+            transition: height 0.5s ease;
+            position: relative;
+        }
+        
+        .bar:hover { opacity: 1; }
+        
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* --- TOAST NOTIFICATIONS --- */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; gap: 10px; padding: 10px 0; }
+            header { height: auto; padding-bottom: 10px; }
+            .doctor-list { grid-template-columns: 1fr; }
+            .time-slots { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                SmartHealth
+            </div>
+            
+            <div class="role-switcher">
+                <label for="roleSelect" class="sr-only">Select User Role:</label>
+                <select id="roleSelect" class="role-select" onchange="app.switchRole(this.value)">
+                    <option value="patient">Patient: Sarah Chen</option>
+                    <option value="doctor">Doctor: Dr. Mitchell</option>
+                    <option value="admin">Admin: Alex Thompson</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        
+        <!-- View: Patient Dashboard -->
+        <section id="view-patient" class="view">
+            <div class="view-header">
+                <h1>Patient Dashboard</h1>
+                <p>Welcome back, Sarah. Here is your health overview.</p>
+            </div>
+
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 30px;">
+                <!-- Quick Actions -->
+                <div class="card" style="cursor: pointer;" onclick="document.getElementById('booking-anchor').scrollIntoView({behavior: 'smooth'})">
+                    <h3>📅 Book Appointment</h3>
+                    <p style="color: var(--text-muted); margin-top: 5px;">Find a specialist and schedule a visit.</p>
+                </div>
+                <div class="card">
+                    <h3>📋 Medical History</h3>
+                    <p style="color: var(--text-muted); margin-top: 5px;">View past records and test results.</p>
+                </div>
+                <div class="card">
+                    <h3>💊 Prescriptions</h3>
+                    <p style="color: var(--text-muted); margin-top: 5px;">Current medications and refills.</p>
+                </div>
+            </div>
+
+            <h2 id="booking-anchor">Find a Doctor</h2>
+            <div class="search-bar">
+                <input type="text" id="doctorSearch" class="search-input" placeholder="Search by name or specialty (e.g., Cardiologist)..." onkeyup="app.filterDoctors()">
+            </div>
+
+            <div id="doctorList" class="grid doctor-list">
+                <!-- Doctor cards injected via JS -->
+            </div>
+        </section>
+
+        <!-- View: Doctor Dashboard -->
+        <section id="view-doctor" class="view hidden">
+            <div class="view-header">
+                <h1>Doctor Portal</h1>
+                <p>Dr. Mitchell, here is your schedule for today.</p>
+            </div>
+
+            <div class="grid" style="grid-template-columns: 2fr 1fr;">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Upcoming Appointments</h2>
+                    <div id="doctorScheduleList" class="schedule-list">
+                        <!-- Appointments injected via JS -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 style="margin-bottom: 20px;">Availability</h2>
+                    <p style="margin-bottom: 15px; color: var(--text-muted);">Manage your status for new bookings.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee;">
+                        <span>Accepting New Patients</span>
+                        <input type="checkbox" checked onchange="app.showToast('Settings updated', 'success')">
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0;">
+                        <span>Calendar Sync</span>
+                        <span style="color: var(--success); font-weight: bold;">Active</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: Admin Dashboard -->
+        <section id="view-admin" class="view hidden">
+            <div class="view-header">
+                <h1>Clinic Operations</h1>
+                <p>System overview and analytics.</p>
+            </div>
+
+            <div class="grid stats-grid">
+                <div class="card stat-card">
+                    <div class="stat-value">94%</div>
+                    <div class="stat-label">Patient Satisfaction</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-value">18</div>
+                    <div class="stat-label">Appointments Today</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-value">3.2%</div>
+                    <div class="stat-label">No-Show Rate</div>
+                </div>
+            </div>
+
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));">
+                <div class="card">
+                    <h3>Weekly Patient Volume</h3>
+                    <div class="chart-container">
+                        <div class="bar" style="height: 40%;"><span class="bar-label">Mon</span></div>
+                        <div class="bar" style="height: 65%;"><span class="bar-label">Tue</span></div>
+                        <div class="bar" style="height: 85%;"><span class="bar-label">Wed</span></div>
+                        <div class="bar" style="height: 50%;"><span class="bar-label">Thu</span></div>
+                        <div class="bar" style="height: 70%;"><span class="bar-label">Fri</span></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>System Status</h3>
+                    <ul style="list-style: none; margin-top: 20px;">
+                        <li style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                            <span style="width: 10px; height: 10px; background: var(--success); border-radius: 50%;"></span>
+                            Server Operational (99.9% Uptime)
+                        </li>
+                        <li style="margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                            <span style="width: 10px; height: 10px; background: var(--success); border-radius: 50%;"></span>
+                            Database Backed Up
+                        </li>
+                        <li style="display: flex; align-items: center; gap: 10px;">
+                            <span style="width: 10px; height: 10px; background: var(--success); border-radius: 50%;"></span>
+                            SMS Gateway Connected
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="modal-overlay" aria-hidden="true" role="dialog">
+        <div class="modal">
+            <h2 class="modal-title" id="modalDoctorName">Book Appointment</h2>
+            <p style="color: var(--text-muted); margin-bottom: 15px;">Select an available time slot for <strong id="modalDate"></strong>.</p>
+            
+            <div id="timeSlotContainer" class="time-slots">
+                <!-- Time slots injected via JS -->
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="app.closeModal()">Cancel</button>
+                <button class="btn btn-primary" id="confirmBookingBtn" onclick="app.confirmBooking()" disabled>Confirm Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script>
+        /**
+         * Smart Healthcare Appointment System Logic
+         * Implements Role Switching, Data Persistence (LocalStorage), and Booking Logic
+         */
+
+        const app = (() => {
+            // --- STATE MANAGEMENT ---
+            const state = {
+                currentRole: 'patient',
+                doctors: [
+                    { id: 1, name: 'Dr. James Mitchell', specialty: 'General Practice', rating: 4.9, image: 'JM' },
+                    { id: 2, name: 'Dr. Sarah Miller', specialty: 'Cardiologist', rating: 4.8, image: 'SM' },
+                    { id: 3, name: 'Dr. Emily Chen', specialty: 'Pediatrician', rating: 5.0, image: 'EC' },
+                    { id: 4, name: 'Dr. Robert Davis', specialty: 'Dermatologist', rating: 4.7, image: 'RD' },
+                    { id: 5, name: 'Dr. Linda Wilson', specialty: 'Neurologist', rating: 4.9, image: 'LW' }
+                ],
+                // Load appointments from LocalStorage or initialize with demo data
+                appointments: JSON.parse(localStorage.getItem('appt_data')) || [
+                    { id: 101, doctorId: 1, patientName: 'John Doe', time: '09:00', date: '2026-01-17', type: 'Check-up' },
+                    { id: 102, doctorId: 1, patientName: 'Jane Smith', time: '10:30', date: '2026-01-17', type: 'Consultation' }
+                ],
+                selectedDoctor: null,
+                selectedSlot: null
+            };
+
+            // --- DOM ELEMENTS ---
+            const els = {
+                roleSelect: document.getElementById('roleSelect'),
+                views: {
+                    patient: document.getElementById('view-patient'),
+                    doctor: document.getElementById('view-doctor'),
+                    admin: document.getElementById('view-admin')
+                },
+                doctorList: document.getElementById('doctorList'),
+                doctorSearch: document.getElementById('doctorSearch'),
+                modal: document.getElementById('bookingModal'),
+                modalDoctorName: document.getElementById('modalDoctorName'),
+                modalDate: document.getElementById('modalDate'),
+                timeSlotContainer: document.getElementById('timeSlotContainer'),
+                confirmBookingBtn: document.getElementById('confirmBookingBtn'),
+                doctorScheduleList: document.getElementById('doctorScheduleList'),
+                toastContainer: document.getElementById('toast-container')
+            };
+
+            // --- INITIALIZATION ---
+            function init() {
+                renderDoctors();
+                renderDoctorSchedule();
+            }
+
+            // --- ROLE SWITCHING ---
+            function switchRole(role) {
+                state.currentRole = role;
+                
+                // Hide all views
+                Object.values(els.views).forEach(el => el.classList.add('hidden'));
+                
+                // Show selected view
+                els.views[role].classList.remove('hidden');
+
+                showToast(`Switched to ${role.charAt(0).toUpperCase() + role.slice(1)} view`, 'success');
+
+                if (role === 'doctor') {
+                    renderDoctorSchedule();
+                }
+            }
+
+            // --- PATIENT FUNCTIONS ---
+            function renderDoctors(filterText = '') {
+                els.doctorList.innerHTML = '';
+                
+                const filtered = state.doctors.filter(d => 
+                    d.name.toLowerCase().includes(filterText.toLowerCase()) || 
+                    d.specialty.toLowerCase().includes(filterText.toLowerCase())
+                );
+
+                if (filtered.length === 0) {
+                    els.doctorList.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">No doctors found matching your search.</p>';
+                    return;
+                }
+
+                filtered.forEach(doc => {
+                    const card = document.createElement('div');
+                    card.className = 'card doctor-card';
+                    card.innerHTML = `
+                        <div class="doctor-header">
+                            <div class="avatar">${doc.image}</div>
+                            <div class="doctor-info">
+                                <h3>${doc.name}</h3>
+                                <div class="specialty">${doc.specialty}</div>
+                                <div class="rating">★ ${doc.rating} / 5.0</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="app.openBookingModal(${doc.id})">Book Appointment</button>
+                    `;
+                    els.doctorList.appendChild(card);
+                });
+            }
+
+            function filterDoctors() {
+                const text = els.doctorSearch.value;
+                renderDoctors(text);
+            }
+
+            function openBookingModal(doctorId) {
+                const doctor = state.doctors.find(d => d.id === doctorId);
+                if (!doctor) return;
+
+                state.selectedDoctor = doctor;
+                state.selectedSlot = null;
+                
+                // Set modal content
+                els.modalDoctorName.innerText = `Book with ${doctor.name}`;
+                els.modalDate.innerText = 'Today (January 17, 2026)'; // Static date for demo
+                els.confirmBookingBtn.disabled = true;
+
+                // Generate Time Slots (Mock logic: random availability)
+                els.timeSlotContainer.innerHTML = '';
+                const slots = ['09:00', '09:30', '10:00', '11:00', '13:00', '14:30', '15:00', '16:00'];
+                
+                slots.forEach(time => {
+                    const btn = document.createElement('div');
+                    btn.className = 'time-slot';
+                    btn.innerText = time;
+                    
+                    // Simple conflict check (simulated)
+                    const isTaken = state.appointments.some(a => a.doctorId === doctorId && a.time === time);
+                    
+                    if (isTaken) {
+                        btn.style.opacity = '0.3';
+                        btn.style.cursor = 'not-allowed';
+                        btn.innerText += ' (Taken)';
+                    } else {
+                        btn.onclick = () => selectTimeSlot(time, btn);
+                    }
+                    
+                    els.timeSlotContainer.appendChild(btn);
+                });
+
+                els.modal.classList.add('active');
+                els.modal.setAttribute('aria-hidden', 'false');
+            }
+
+            function selectTimeSlot(time, element) {
+                // UI Update
+                document.querySelectorAll('.time-slot').forEach(el => el.classList.remove('selected'));
+                element.classList.add('selected');
+                
+                state.selectedSlot = time;
+                els.confirmBookingBtn.disabled = false;
+            }
+
+            function closeModal() {
+                els.modal.classList.remove('active');
+                els.modal.setAttribute('aria-hidden', 'true');
+            }
+
+            function confirmBooking() {
+                if (!state.selectedDoctor || !state.selectedSlot) return;
+
+                // Create new appointment
+                const newAppt = {
+                    id: Date.now(),
+                    doctorId: state.selectedDoctor.id,
+                    patientName: 'Sarah Chen', // Current logged in patient
+                    time: state.selectedSlot,
+                    date: '2026-01-17',
+                    type: 'General Consultation'
+                };
+
+                // Save state
+                state.appointments.push(newAppt);
+                localStorage.setItem('appt_data', JSON.stringify(state.appointments));
+
+                // Feedback
+                closeModal();
+                showToast(`Appointment confirmed with ${state.selectedDoctor.name} at ${state.selectedSlot}`, 'success');
+            }
+
+            // --- DOCTOR FUNCTIONS ---
+            function renderDoctorSchedule() {
+                els.doctorScheduleList.innerHTML = '';
+                
+                // Filter appointments for Dr. Mitchell (ID: 1) for the demo
+                const myAppointments = state.appointments.filter(a => a.doctorId === 1);
+                
+                // Sort by time
+                myAppointments.sort((a, b) => a.time.localeCompare(b.time));
+
+                if (myAppointments.length === 0) {
+                    els.doctorScheduleList.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No appointments scheduled.</p>';
+                    return;
+                }
+
+                myAppointments.forEach(appt => {
+                    const item = document.createElement('div');
+                    item.className = 'appointment-item';
+                    item.innerHTML = `
+                        <div class="appt-time">${appt.time}</div>
+                        <div class="appt-details">
+                            <div class="appt-patient">${appt.patientName}</div>
+                            <div class="appt-type">${appt.type}</div>
+                        </div>
+                        <div class="status-badge status-upcoming">Upcoming</div>
+                    `;
+                    els.doctorScheduleList.appendChild(item);
+                });
+            }
+
+            // --- UTILITIES ---
+            function showToast(message, type = 'success') {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `<span>${type === 'success' ? '✓' : '⚠'}</span> ${message}`;
+                
+                els.toastContainer.appendChild(toast);
+
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+
+            // Public API
+            return {
+                init,
+                switchRole,
+                filterDoctors,
+                openBookingModal,
+                closeModal,
+                confirmBooking,
+                showToast
+            };
+
+        })();
+
+        // Start App
+        document.addEventListener('DOMContentLoaded', app.init);
+
+    </script>
+</body>
 </html>
